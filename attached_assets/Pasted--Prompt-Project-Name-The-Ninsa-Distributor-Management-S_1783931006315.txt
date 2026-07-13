@@ -1,0 +1,645 @@
+
+
+Prompt
+
+Project Name
+
+The Ninsa Distributor Management System
+
+Overview
+
+Develop a modern, professional, and easy-to-use Distributor Management System for a washing powder factory.
+
+The factory has multiple distributors. Each distributor receives washing powder from the company and then supplies it to retailers.
+
+Currently, all records are maintained in Google Sheets.
+
+I want to replace Google Sheets with a mobile application and a web-based Admin Panel.
+
+The UI should be very clean, modern, minimal, and extremely easy to use.
+
+Use a blue and white professional theme with soft cards and charts.
+
+
+---
+
+User Roles
+
+1. Admin
+
+Factory Owner
+
+2. Distributor
+
+Each distributor has his own account.
+
+
+---
+
+Login System
+
+Distributor Login
+
+Register using Phone Number
+
+OTP Verification
+
+Name
+
+CNIC
+
+Distributor Code
+
+Address
+
+City
+
+Password
+
+Profile Picture (optional)
+
+
+Admin Login
+
+Email
+
+Password
+
+
+
+---
+
+Distributor Dashboard
+
+After login the distributor should see:
+
+Welcome Message
+
+Current Outstanding Balance
+
+Total Material Received
+
+Total Paid
+
+Remaining Amount
+
+Last Transaction
+
+Recent Payments
+
+Quick Buttons
+
+Material History
+
+Payment History
+
+Profile
+
+Notifications
+
+
+
+---
+
+Material History
+
+Exactly like the attached Google Sheet but much more attractive.
+
+Each record contains:
+
+Invoice Number
+
+Date
+
+Branch
+
+10s Quantity
+
+50s Quantity
+
+Half KG Quantity
+
+1 KG Quantity
+
+Total Packets
+
+Total Invoice Amount
+
+Status
+
+Paid
+
+Partial
+
+Pending
+
+Search by Invoice Number
+
+Filter by Date
+
+Download Invoice PDF
+
+
+---
+
+Payment History
+
+Each payment should contain:
+
+Payment Date
+
+Amount Paid
+
+Payment Method
+
+Cash
+
+Bank
+
+JazzCash
+
+EasyPaisa
+
+Reference Number
+
+Branch
+
+Remarks
+
+Running Remaining Balance
+
+Search
+
+Filter
+
+Export PDF
+
+
+---
+
+Outstanding Balance
+
+Show
+
+Total Purchase
+
+Total Paid
+
+Remaining Balance
+
+Progress Bar
+
+Example
+
+Purchased
+
+Rs. 950,000
+
+Paid
+
+Rs. 700,000
+
+Remaining
+
+Rs. 250,000
+
+
+---
+
+Notifications
+
+Admin can send
+
+New Invoice Added
+
+Payment Received
+
+Reminder
+
+General Announcement
+
+Push Notifications
+
+
+---
+
+Distributor Profile
+
+Name
+
+Phone Number
+
+Address
+
+CNIC
+
+Distributor Code
+
+Profile Picture
+
+Change Password
+
+
+---
+
+Admin Panel
+
+Responsive Web Dashboard
+
+
+---
+
+Dashboard
+
+Show cards
+
+Total Distributors
+
+Today's Sales
+
+Total Sales
+
+Total Payments Received
+
+Pending Payments
+
+Outstanding Amount
+
+Monthly Sales Graph
+
+Payment Graph
+
+Top Distributors
+
+Latest Activities
+
+
+---
+
+Distributor Management
+
+Add Distributor
+
+Edit Distributor
+
+Delete Distributor
+
+Block Distributor
+
+Activate Distributor
+
+Search Distributor
+
+
+---
+
+Material Management
+
+Admin can create invoices.
+
+Fields
+
+Invoice Number (Auto)
+
+Date
+
+Distributor
+
+Branch
+
+10s
+
+50s
+
+Half KG
+
+1 KG
+
+Price Per Item
+
+Total Packets
+
+Total Amount
+
+Remarks
+
+After saving
+
+Distributor immediately sees the invoice in his app.
+
+
+---
+
+Payment Management
+
+Admin adds payment
+
+Distributor
+
+Date
+
+Amount
+
+Payment Method
+
+Reference Number
+
+Remarks
+
+Remaining balance updates automatically.
+
+
+---
+
+Reports
+
+Sales Report
+
+Distributor Report
+
+Pending Payments Report
+
+Paid Report
+
+Monthly Report
+
+Yearly Report
+
+Export
+
+PDF
+
+Excel
+
+CSV
+
+
+---
+
+Search System
+
+Global Search
+
+Invoice
+
+Distributor
+
+Phone
+
+Date
+
+Branch
+
+Payment
+
+
+---
+
+Filters
+
+Today
+
+Yesterday
+
+This Week
+
+This Month
+
+Custom Date
+
+
+---
+
+Analytics
+
+Monthly Sales Chart
+
+Distributor Ranking
+
+Top Selling Products
+
+Outstanding Chart
+
+Collection Graph
+
+
+---
+
+Branch Management
+
+Create Branch
+
+Edit Branch
+
+Delete Branch
+
+Assign Distributor
+
+
+---
+
+Product Management
+
+Products
+
+10s
+
+50s
+
+Half KG
+
+1 KG
+
+Future products can be added.
+
+Each product has
+
+Price
+
+Unit
+
+Status
+
+
+---
+
+Settings
+
+Company Logo
+
+Factory Name
+
+Phone
+
+Address
+
+GST (Optional)
+
+Invoice Prefix
+
+Currency
+
+Language
+
+Backup Database
+
+
+---
+
+Security
+
+OTP Login
+
+JWT Authentication
+
+Encrypted Passwords
+
+Role-based Permissions
+
+Activity Logs
+
+Auto Backup
+
+
+---
+
+App Features
+
+Dark Mode
+
+Light Mode
+
+Offline Support (Cache)
+
+Fast Loading
+
+Responsive Design
+
+Professional Animations
+
+Pull to Refresh
+
+
+---
+
+Future Features
+
+GPS Tracking of Sales Visits
+
+Distributor Order Placement
+
+Stock Management
+
+Retailer Management
+
+Expense Management
+
+Staff Accounts
+
+Salesman App
+
+Attendance
+
+Barcode Scanner
+
+QR Code on Invoice
+
+WhatsApp Invoice Sharing
+
+
+---
+
+Technology Stack
+
+Frontend
+
+Flutter (Android & iOS)
+
+Backend
+
+Node.js + Express
+
+Database
+
+Firebase Firestore or PostgreSQL
+
+Storage
+
+Firebase Storage
+
+Authentication
+
+Firebase Phone Authentication
+
+Admin Panel
+
+React.js + Tailwind CSS
+
+Charts
+
+Chart.js
+
+PDF Generation
+
+Invoice PDFs
+
+Excel Export
+
+Notifications
+
+Firebase Cloud Messaging
+
+
+---
+
+UI/UX Requirements
+
+Clean and modern design.
+
+Material Design 3.
+
+Large cards with icons.
+
+Soft shadows and rounded corners.
+
+Easy navigation with a bottom navigation bar.
+
+Dashboard with graphs and summary cards.
+
+Color theme: Blue, White, and Light Gray.
+
+Smooth animations and loading indicators.
+
+Professional typography.
+
+Mobile-first responsive design.
+
+
+
+---
+
+Extra Features (Recommended)
+
+QR code for every invoice.
+
+Automatic invoice numbering.
+
+Automatic outstanding balance calculation.
+
+WhatsApp share for invoices and payment receipts.
+
+Export reports to PDF and Excel.
+
+Multi-admin support with permissions.
+
+Audit logs for every change made by admins.
+
+Daily automatic database backups.
+
+Search and filters across all modules.
+
+Dashboard widgets with live statistics.
+
+Ability to attach invoice images or signed delivery receipts.
+
+

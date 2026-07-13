@@ -3,20 +3,40 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ninsa Distributor Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: distributors
+    description: Distributor management
+  - name: invoices
+    description: Invoice / material management
+  - name: payments
+    description: Payment management
+  - name: products
+    description: Product management
+  - name: branches
+    description: Branch management
+  - name: notifications
+    description: Notifications
+  - name: reports
+    description: Reports and analytics
+  - name: dashboard
+    description: Dashboard summary data
+  - name: settings
+    description: Company settings
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +44,892 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Auth ───────────────────────────────────────────────────────────────────
+  /auth/admin/login:
+    post:
+      operationId: adminLogin
+      tags: [auth]
+      summary: Admin login with email + password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/distributor/login:
+    post:
+      operationId: distributorLogin
+      tags: [auth]
+      summary: Distributor login with phone + password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DistributorLoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/distributor/register:
+    post:
+      operationId: distributorRegister
+      tags: [auth]
+      summary: Register a new distributor account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DistributorRegisterInput"
+      responses:
+        "201":
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change own password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+
+  # ── Dashboard ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Overall dashboard summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/monthly-sales:
+    get:
+      operationId: getMonthlySales
+      tags: [dashboard]
+      summary: Monthly sales chart data (last 12 months)
+      responses:
+        "200":
+          description: Monthly data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlySalesPoint"
+
+  /dashboard/top-distributors:
+    get:
+      operationId: getTopDistributors
+      tags: [dashboard]
+      summary: Top distributors by total purchase
+      responses:
+        "200":
+          description: Top distributors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DistributorRanking"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent activity feed (invoices + payments)
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/distributor-summary:
+    get:
+      operationId: getDistributorDashboardSummary
+      tags: [dashboard]
+      summary: Dashboard summary for the logged-in distributor
+      responses:
+        "200":
+          description: Distributor summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistributorDashboardSummary"
+
+  # ── Distributors ───────────────────────────────────────────────────────────
+  /distributors:
+    get:
+      operationId: listDistributors
+      tags: [distributors]
+      summary: List all distributors
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, blocked]
+        - name: city
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of distributors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Distributor"
+    post:
+      operationId: createDistributor
+      tags: [distributors]
+      summary: Create a new distributor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DistributorInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distributor"
+
+  /distributors/{id}:
+    get:
+      operationId: getDistributor
+      tags: [distributors]
+      summary: Get distributor by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Distributor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distributor"
+    patch:
+      operationId: updateDistributor
+      tags: [distributors]
+      summary: Update distributor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DistributorUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distributor"
+    delete:
+      operationId: deleteDistributor
+      tags: [distributors]
+      summary: Delete distributor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /distributors/{id}/block:
+    post:
+      operationId: blockDistributor
+      tags: [distributors]
+      summary: Block a distributor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distributor"
+
+  /distributors/{id}/activate:
+    post:
+      operationId: activateDistributor
+      tags: [distributors]
+      summary: Activate a blocked distributor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Activated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distributor"
+
+  /distributors/{id}/balance:
+    get:
+      operationId: getDistributorBalance
+      tags: [distributors]
+      summary: Get distributor outstanding balance summary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistributorBalance"
+
+  # ── Invoices ───────────────────────────────────────────────────────────────
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List invoices
+      parameters:
+        - name: distributorId
+          in: query
+          schema:
+            type: integer
+        - name: branchId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [paid, partial, pending]
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+    post:
+      operationId: createInvoice
+      tags: [invoices]
+      summary: Create a new invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceInput"
+      responses:
+        "201":
+          description: Created invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get invoice by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+    patch:
+      operationId: updateInvoice
+      tags: [invoices]
+      summary: Update invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+    delete:
+      operationId: deleteInvoice
+      tags: [invoices]
+      summary: Delete invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Payments ───────────────────────────────────────────────────────────────
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payments
+      parameters:
+        - name: distributorId
+          in: query
+          schema:
+            type: integer
+        - name: branchId
+          in: query
+          schema:
+            type: integer
+        - name: method
+          in: query
+          schema:
+            type: string
+            enum: [cash, bank, jazzcash, easypaisa]
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: createPayment
+      tags: [payments]
+      summary: Record a new payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "201":
+          description: Created payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}:
+    get:
+      operationId: getPayment
+      tags: [payments]
+      summary: Get payment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+    patch:
+      operationId: updatePayment
+      tags: [payments]
+      summary: Update payment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+    delete:
+      operationId: deletePayment
+      tags: [payments]
+      summary: Delete payment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Products ───────────────────────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Branches ───────────────────────────────────────────────────────────────
+  /branches:
+    get:
+      operationId: listBranches
+      tags: [branches]
+      summary: List all branches
+      responses:
+        "200":
+          description: Branches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+    post:
+      operationId: createBranch
+      tags: [branches]
+      summary: Create a branch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BranchInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+
+  /branches/{id}:
+    get:
+      operationId: getBranch
+      tags: [branches]
+      summary: Get branch by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Branch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    patch:
+      operationId: updateBranch
+      tags: [branches]
+      summary: Update branch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BranchUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    delete:
+      operationId: deleteBranch
+      tags: [branches]
+      summary: Delete branch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Notifications ──────────────────────────────────────────────────────────
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for current user
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+    post:
+      operationId: createNotification
+      tags: [notifications]
+      summary: Send notification (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationInput"
+      responses:
+        "201":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked read
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All marked read
+
+  # ── Reports ────────────────────────────────────────────────────────────────
+  /reports/sales:
+    get:
+      operationId: getSalesReport
+      tags: [reports]
+      summary: Sales report
+      parameters:
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: branchId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sales report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesReport"
+
+  /reports/outstanding:
+    get:
+      operationId: getOutstandingReport
+      tags: [reports]
+      summary: Outstanding balances report
+      responses:
+        "200":
+          description: Outstanding report
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DistributorBalance"
+
+  /reports/analytics:
+    get:
+      operationId: getAnalytics
+      tags: [reports]
+      summary: Analytics summary (product breakdown, monthly trends)
+      responses:
+        "200":
+          description: Analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+
+  # ── Settings ───────────────────────────────────────────────────────────────
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get company settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update company settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+# ── Schemas ────────────────────────────────────────────────────────────────
 components:
   schemas:
     HealthStatus:
@@ -34,3 +940,668 @@ components:
       required:
         - status
 
+    # Auth
+    AdminLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    DistributorLoginInput:
+      type: object
+      required: [phone, password]
+      properties:
+        phone:
+          type: string
+        password:
+          type: string
+
+    DistributorRegisterInput:
+      type: object
+      required: [phone, password, name, cnic, distributorCode, address, city]
+      properties:
+        phone:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        cnic:
+          type: string
+        distributorCode:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        profilePicture:
+          type: ["string", "null"]
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserProfile"
+
+    UserProfile:
+      type: object
+      required: [id, role, name]
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [admin, distributor]
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        profilePicture:
+          type: ["string", "null"]
+        distributorId:
+          type: ["integer", "null"]
+
+    ChangePasswordInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    # Dashboard
+    DashboardSummary:
+      type: object
+      required: [totalDistributors, todaySales, totalSales, totalPaymentsReceived, pendingPayments, outstandingAmount]
+      properties:
+        totalDistributors:
+          type: integer
+        todaySales:
+          type: number
+        totalSales:
+          type: number
+        totalPaymentsReceived:
+          type: number
+        pendingPayments:
+          type: number
+        outstandingAmount:
+          type: number
+
+    MonthlySalesPoint:
+      type: object
+      required: [month, year, totalSales, totalPayments]
+      properties:
+        month:
+          type: integer
+        year:
+          type: integer
+        monthLabel:
+          type: string
+        totalSales:
+          type: number
+        totalPayments:
+          type: number
+
+    DistributorRanking:
+      type: object
+      required: [distributorId, name, totalPurchase, totalPaid, balance]
+      properties:
+        distributorId:
+          type: integer
+        name:
+          type: string
+        distributorCode:
+          type: string
+        totalPurchase:
+          type: number
+        totalPaid:
+          type: number
+        balance:
+          type: number
+
+    ActivityItem:
+      type: object
+      required: [id, type, title, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [invoice, payment, notification]
+        title:
+          type: string
+        description:
+          type: string
+        amount:
+          type: ["number", "null"]
+        distributorName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    DistributorDashboardSummary:
+      type: object
+      required: [distributorName, totalPurchase, totalPaid, outstanding, lastTransaction]
+      properties:
+        distributorName:
+          type: string
+        totalPurchase:
+          type: number
+        totalPaid:
+          type: number
+        outstanding:
+          type: number
+        lastTransaction:
+          type: ["string", "null"]
+        lastTransactionAmount:
+          type: ["number", "null"]
+
+    # Distributor
+    Distributor:
+      type: object
+      required: [id, name, phone, cnic, distributorCode, address, city, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        cnic:
+          type: string
+        distributorCode:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        profilePicture:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, blocked]
+        totalPurchase:
+          type: number
+        totalPaid:
+          type: number
+        balance:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    DistributorInput:
+      type: object
+      required: [name, phone, cnic, distributorCode, address, city]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        cnic:
+          type: string
+        distributorCode:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        profilePicture:
+          type: ["string", "null"]
+        password:
+          type: string
+
+    DistributorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        cnic:
+          type: string
+        distributorCode:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        profilePicture:
+          type: ["string", "null"]
+
+    DistributorBalance:
+      type: object
+      required: [distributorId, distributorName, totalPurchase, totalPaid, balance]
+      properties:
+        distributorId:
+          type: integer
+        distributorName:
+          type: string
+        distributorCode:
+          type: string
+        totalPurchase:
+          type: number
+        totalPaid:
+          type: number
+        balance:
+          type: number
+
+    # Invoice
+    Invoice:
+      type: object
+      required: [id, invoiceNumber, date, distributorId, branchId, qty10s, qty50s, qtyHalfKg, qty1Kg, totalPackets, totalAmount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        invoiceNumber:
+          type: string
+        date:
+          type: string
+          format: date
+        distributorId:
+          type: integer
+        distributorName:
+          type: string
+        branchId:
+          type: integer
+        branchName:
+          type: string
+        qty10s:
+          type: integer
+        qty50s:
+          type: integer
+        qtyHalfKg:
+          type: integer
+        qty1Kg:
+          type: integer
+        totalPackets:
+          type: integer
+        price10s:
+          type: number
+        price50s:
+          type: number
+        priceHalfKg:
+          type: number
+        price1Kg:
+          type: number
+        totalAmount:
+          type: number
+        status:
+          type: string
+          enum: [paid, partial, pending]
+        remarks:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    InvoiceInput:
+      type: object
+      required: [date, distributorId, branchId, qty10s, qty50s, qtyHalfKg, qty1Kg]
+      properties:
+        date:
+          type: string
+          format: date
+        distributorId:
+          type: integer
+        branchId:
+          type: integer
+        qty10s:
+          type: integer
+        qty50s:
+          type: integer
+        qtyHalfKg:
+          type: integer
+        qty1Kg:
+          type: integer
+        price10s:
+          type: number
+        price50s:
+          type: number
+        priceHalfKg:
+          type: number
+        price1Kg:
+          type: number
+        remarks:
+          type: ["string", "null"]
+
+    InvoiceUpdate:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        qty10s:
+          type: integer
+        qty50s:
+          type: integer
+        qtyHalfKg:
+          type: integer
+        qty1Kg:
+          type: integer
+        price10s:
+          type: number
+        price50s:
+          type: number
+        priceHalfKg:
+          type: number
+        price1Kg:
+          type: number
+        status:
+          type: string
+          enum: [paid, partial, pending]
+        remarks:
+          type: ["string", "null"]
+
+    # Payment
+    Payment:
+      type: object
+      required: [id, date, distributorId, amount, method, createdAt]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        distributorId:
+          type: integer
+        distributorName:
+          type: string
+        branchId:
+          type: ["integer", "null"]
+        branchName:
+          type: ["string", "null"]
+        amount:
+          type: number
+        method:
+          type: string
+          enum: [cash, bank, jazzcash, easypaisa]
+        referenceNumber:
+          type: ["string", "null"]
+        remarks:
+          type: ["string", "null"]
+        runningBalance:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    PaymentInput:
+      type: object
+      required: [date, distributorId, amount, method]
+      properties:
+        date:
+          type: string
+          format: date
+        distributorId:
+          type: integer
+        branchId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        method:
+          type: string
+          enum: [cash, bank, jazzcash, easypaisa]
+        referenceNumber:
+          type: ["string", "null"]
+        remarks:
+          type: ["string", "null"]
+
+    PaymentUpdate:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        amount:
+          type: number
+        method:
+          type: string
+          enum: [cash, bank, jazzcash, easypaisa]
+        referenceNumber:
+          type: ["string", "null"]
+        remarks:
+          type: ["string", "null"]
+
+    # Product
+    Product:
+      type: object
+      required: [id, name, unit, price, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        unit:
+          type: string
+        price:
+          type: number
+        status:
+          type: string
+          enum: [active, inactive]
+
+    ProductInput:
+      type: object
+      required: [name, unit, price]
+      properties:
+        name:
+          type: string
+        unit:
+          type: string
+        price:
+          type: number
+        status:
+          type: string
+          enum: [active, inactive]
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        unit:
+          type: string
+        price:
+          type: number
+        status:
+          type: string
+          enum: [active, inactive]
+
+    # Branch
+    Branch:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    BranchInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+
+    BranchUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+
+    # Notifications
+    Notification:
+      type: object
+      required: [id, type, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [invoice_added, payment_received, reminder, announcement]
+        title:
+          type: string
+        message:
+          type: string
+        distributorId:
+          type: ["integer", "null"]
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    NotificationInput:
+      type: object
+      required: [type, title, message]
+      properties:
+        type:
+          type: string
+          enum: [invoice_added, payment_received, reminder, announcement]
+        title:
+          type: string
+        message:
+          type: string
+        distributorId:
+          type: ["integer", "null"]
+
+    # Reports
+    SalesReport:
+      type: object
+      required: [totalInvoices, totalAmount, totalPackets, byBranch, byDistributor, byStatus]
+      properties:
+        totalInvoices:
+          type: integer
+        totalAmount:
+          type: number
+        totalPackets:
+          type: integer
+        dateFrom:
+          type: ["string", "null"]
+        dateTo:
+          type: ["string", "null"]
+        byBranch:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupedStat"
+        byDistributor:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupedStat"
+        byStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupedStat"
+
+    GroupedStat:
+      type: object
+      required: [label, value, count]
+      properties:
+        label:
+          type: string
+        value:
+          type: number
+        count:
+          type: integer
+
+    Analytics:
+      type: object
+      required: [productBreakdown, monthlyTrend, collectionRate]
+      properties:
+        productBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductStat"
+        monthlyTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlySalesPoint"
+        collectionRate:
+          type: number
+
+    ProductStat:
+      type: object
+      required: [productName, totalQuantity, totalAmount]
+      properties:
+        productName:
+          type: string
+        totalQuantity:
+          type: integer
+        totalAmount:
+          type: number
+
+    # Settings
+    Settings:
+      type: object
+      required: [companyName, phone, address, currency, invoicePrefix]
+      properties:
+        id:
+          type: integer
+        companyName:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        phone:
+          type: string
+        address:
+          type: string
+        gst:
+          type: ["string", "null"]
+        invoicePrefix:
+          type: string
+        currency:
+          type: string
+        language:
+          type: string
+
+    SettingsUpdate:
+      type: object
+      properties:
+        companyName:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        phone:
+          type: string
+        address:
+          type: string
+        gst:
+          type: ["string", "null"]
+        invoicePrefix:
+          type: string
+        currency:
+          type: string
+        language:
+          type: string
