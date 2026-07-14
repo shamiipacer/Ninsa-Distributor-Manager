@@ -1,0 +1,1 @@
+- [Distributor App Auth & API Setup](distributor-app-auth.md) — setBaseUrl at module level; setAuthTokenGetter uses closure capture in AuthProvider; phone-based login; AsyncStorage key: ninsa_token
