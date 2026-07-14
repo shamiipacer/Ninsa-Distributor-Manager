@@ -408,6 +408,8 @@ export const ListInvoicesResponseItem = zod.object({
   "priceHalfKg": zod.number().optional(),
   "price1Kg": zod.number().optional(),
   "totalAmount": zod.number(),
+  "paidAmount": zod.number().optional(),
+  "remainingAmount": zod.number().optional(),
   "status": zod.enum(['paid', 'partial', 'pending']),
   "remarks": zod.string().nullish(),
   "createdAt": zod.coerce.date()
@@ -451,6 +453,8 @@ export const CreateInvoiceResponse = zod.object({
   "priceHalfKg": zod.number().optional(),
   "price1Kg": zod.number().optional(),
   "totalAmount": zod.number(),
+  "paidAmount": zod.number().optional(),
+  "remainingAmount": zod.number().optional(),
   "status": zod.enum(['paid', 'partial', 'pending']),
   "remarks": zod.string().nullish(),
   "createdAt": zod.coerce.date()
@@ -482,6 +486,8 @@ export const GetInvoiceResponse = zod.object({
   "priceHalfKg": zod.number().optional(),
   "price1Kg": zod.number().optional(),
   "totalAmount": zod.number(),
+  "paidAmount": zod.number().optional(),
+  "remainingAmount": zod.number().optional(),
   "status": zod.enum(['paid', 'partial', 'pending']),
   "remarks": zod.string().nullish(),
   "createdAt": zod.coerce.date()
@@ -527,6 +533,8 @@ export const UpdateInvoiceResponse = zod.object({
   "priceHalfKg": zod.number().optional(),
   "price1Kg": zod.number().optional(),
   "totalAmount": zod.number(),
+  "paidAmount": zod.number().optional(),
+  "remainingAmount": zod.number().optional(),
   "status": zod.enum(['paid', 'partial', 'pending']),
   "remarks": zod.string().nullish(),
   "createdAt": zod.coerce.date()
@@ -549,6 +557,7 @@ export const DeleteInvoiceResponse = zod.void()
 export const ListPaymentsQueryParams = zod.object({
   "distributorId": zod.coerce.number().optional(),
   "branchId": zod.coerce.number().optional(),
+  "invoiceId": zod.coerce.number().optional(),
   "method": zod.enum(['cash', 'bank', 'jazzcash', 'easypaisa']).optional(),
   "dateFrom": zod.date().optional(),
   "dateTo": zod.date().optional()
@@ -561,6 +570,8 @@ export const ListPaymentsResponseItem = zod.object({
   "distributorName": zod.string().optional(),
   "branchId": zod.number().nullish(),
   "branchName": zod.string().nullish(),
+  "invoiceId": zod.number().nullish(),
+  "invoiceNumber": zod.string().nullish(),
   "amount": zod.number(),
   "method": zod.enum(['cash', 'bank', 'jazzcash', 'easypaisa']),
   "referenceNumber": zod.string().nullish(),
@@ -578,6 +589,7 @@ export const CreatePaymentBody = zod.object({
   "date": zod.coerce.date(),
   "distributorId": zod.number(),
   "branchId": zod.number().nullish(),
+  "invoiceId": zod.number().nullish(),
   "amount": zod.number(),
   "method": zod.enum(['cash', 'bank', 'jazzcash', 'easypaisa']),
   "referenceNumber": zod.string().nullish(),
@@ -591,6 +603,8 @@ export const CreatePaymentResponse = zod.object({
   "distributorName": zod.string().optional(),
   "branchId": zod.number().nullish(),
   "branchName": zod.string().nullish(),
+  "invoiceId": zod.number().nullish(),
+  "invoiceNumber": zod.string().nullish(),
   "amount": zod.number(),
   "method": zod.enum(['cash', 'bank', 'jazzcash', 'easypaisa']),
   "referenceNumber": zod.string().nullish(),
@@ -614,6 +628,8 @@ export const GetPaymentResponse = zod.object({
   "distributorName": zod.string().optional(),
   "branchId": zod.number().nullish(),
   "branchName": zod.string().nullish(),
+  "invoiceId": zod.number().nullish(),
+  "invoiceNumber": zod.string().nullish(),
   "amount": zod.number(),
   "method": zod.enum(['cash', 'bank', 'jazzcash', 'easypaisa']),
   "referenceNumber": zod.string().nullish(),
@@ -633,6 +649,7 @@ export const UpdatePaymentParams = zod.object({
 export const UpdatePaymentBody = zod.object({
   "date": zod.coerce.date().optional(),
   "amount": zod.number().optional(),
+  "invoiceId": zod.number().nullish(),
   "method": zod.enum(['cash', 'bank', 'jazzcash', 'easypaisa']).optional(),
   "referenceNumber": zod.string().nullish(),
   "remarks": zod.string().nullish()
@@ -645,6 +662,8 @@ export const UpdatePaymentResponse = zod.object({
   "distributorName": zod.string().optional(),
   "branchId": zod.number().nullish(),
   "branchName": zod.string().nullish(),
+  "invoiceId": zod.number().nullish(),
+  "invoiceNumber": zod.string().nullish(),
   "amount": zod.number(),
   "method": zod.enum(['cash', 'bank', 'jazzcash', 'easypaisa']),
   "referenceNumber": zod.string().nullish(),

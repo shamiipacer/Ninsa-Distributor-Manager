@@ -1,0 +1,312 @@
+We have already completed the Distributor Management System (Admin Panel + Mobile App). I need to improve some existing features and fix a few issues. Please make the following changes without breaking any existing functionality.
+
+1. Invoice Status Management (Admin Panel)
+
+Add a new Invoice Status field for every invoice.
+
+The available statuses should be:
+
+Pending
+
+Partial Paid
+
+Paid
+
+
+The admin should be able to change the status manually from the invoice details page.
+
+Additionally, the system should automatically update the invoice status based on payments:
+
+If paid amount = 0 → Pending
+
+If paid amount > 0 but less than invoice amount → Partial Paid
+
+If paid amount = invoice amount → Paid
+
+
+Whenever the invoice status changes, it should immediately update in the mobile app.
+
+
+---
+
+2. Invoice Details Page
+
+When the admin clicks any invoice, open a detailed invoice page.
+
+The page should display:
+
+Invoice Number
+
+Date
+
+Distributor Name
+
+Branch
+
+Products with quantities (10s, 50s, Half Kg, 1 Kg)
+
+Total Packets
+
+Total Amount
+
+Paid Amount
+
+Remaining Amount
+
+Invoice Status
+
+Remarks
+
+Payment History related to this invoice
+
+
+Add options to:
+
+Edit Invoice
+
+Delete Invoice
+
+Print Invoice
+
+Download PDF
+
+
+
+---
+
+3. Invoice Details in Mobile App
+
+Currently, users only see a list of invoices.
+
+After tapping an invoice, open a detailed invoice page showing:
+
+Invoice Number
+
+Date
+
+Branch
+
+Product Quantities
+
+Total Packets
+
+Total Amount
+
+Paid Amount
+
+Remaining Amount
+
+Current Status
+
+Payment History for this invoice
+
+Remarks (if available)
+
+
+Design it using clean cards and a modern UI.
+
+
+---
+
+4. Fix Invoice Status Bug
+
+Currently, when a distributor pays the full invoice amount, the invoice still appears as "Pending."
+
+Fix this issue.
+
+The invoice status must automatically update based on the total payments linked to that invoice.
+
+
+---
+
+5. Link Payments with Invoice
+
+Currently, payments are not properly linked to invoices.
+
+Every payment must be associated with a specific Invoice Number.
+
+Example:
+
+Invoice #INV-1005
+
+Invoice Amount: Rs. 10,000
+
+Payment 1: Rs. 3,000
+
+Payment 2: Rs. 2,000
+
+Payment 3: Rs. 5,000
+
+The invoice should automatically display:
+
+Invoice Amount: Rs. 10,000
+
+Paid: Rs. 10,000
+
+Remaining: Rs. 0
+
+Status: Paid
+
+
+---
+
+6. Partial Payment Section
+
+Inside every invoice, add a Payment History section.
+
+Example:
+
+Invoice #INV-1005
+
+Date	Reference	Amount	Remaining
+
+10 Jul	PAY-001	Rs.3,000	Rs.7,000
+15 Jul	PAY-002	Rs.2,000	Rs.5,000
+20 Jul	PAY-003	Rs.5,000	Rs.0
+
+
+The Remaining Balance should update automatically after every payment.
+
+
+---
+
+7. Payment Module
+
+When adding a payment in the Admin Panel:
+
+The admin must select:
+
+Distributor
+
+Invoice Number
+
+Amount
+
+Date
+
+Payment Method
+
+Reference Number
+
+Remarks
+
+
+After saving:
+
+Invoice Remaining Amount updates automatically.
+
+Outstanding Balance updates automatically.
+
+Invoice Status updates automatically.
+
+Distributor Dashboard updates instantly.
+
+
+
+---
+
+8. Push Notifications for Announcements
+
+Currently announcements are not sending proper notifications.
+
+When the admin publishes an announcement:
+
+Every distributor should instantly receive:
+
+Push Notification
+
+Notification Sound
+
+Notification Badge
+
+Title
+
+Message
+
+
+When the user taps the notification, it should open the Announcement page inside the app.
+
+Use Firebase Cloud Messaging (FCM) for reliable real-time notifications.
+
+
+---
+
+9. Dashboard UI Improvement
+
+On the main mobile dashboard:
+
+Swap the positions of these two cards:
+
+Current Order:
+
+1. Outstanding Balance (move to top)
+
+
+2. Total Purchase (move below it)
+
+
+
+Keep all other cards unchanged.
+
+
+---
+
+10. Better Invoice UI
+
+Improve the invoice list.
+
+Each invoice card should display:
+
+Invoice Number
+
+Date
+
+Total Amount
+
+Paid Amount
+
+Remaining Amount
+
+Status Badge
+
+
+Status badge colors:
+
+🟡 Pending
+
+🟠 Partial Paid
+
+🟢 Paid
+
+Clicking the card opens the Invoice Details page.
+
+
+---
+
+11. Real-Time Synchronization
+
+Whenever the admin:
+
+Creates an invoice
+
+Edits an invoice
+
+Adds a payment
+
+Changes invoice status
+
+Deletes an invoice
+
+
+The distributor app should update automatically without requiring the user to log out or manually refresh.
+
+
+---
+
+12. Maintain Existing Features
+
+Do not remove or break any existing functionality.
+
+Preserve the current UI theme, authentication, database structure, and navigation.
+
+Only add the requested features and fix the mentioned issues.

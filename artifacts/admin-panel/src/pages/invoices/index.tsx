@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useLocation } from "wouter"
-import { useListInvoices, useListBranches, useListDistributors } from "@workspace/api-client-react"
+import { useListInvoices, useListBranches } from "@workspace/api-client-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -8,7 +8,13 @@ import { Select } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { formatCurrency, formatDate } from "@/lib/utils"
-import { Search, Plus, Printer, FileText } from "lucide-react"
+import { Search, Plus } from "lucide-react"
+
+const STATUS_BADGES = {
+  paid: { variant: "success" as const, label: "Paid" },
+  partial: { variant: "warning" as const, label: "Partial Paid" },
+  pending: { variant: "destructive" as const, label: "Pending" },
+}
 
 export default function InvoicesList() {
   const [search, setSearch] = useState("")
@@ -17,19 +23,10 @@ export default function InvoicesList() {
   const [, setLocation] = useLocation()
 
   const { data: branches } = useListBranches()
-  
   const { data: invoices } = useListInvoices({
-    query: {
-      queryKey: ["invoices", search, statusFilter, branchFilter],
-    },
-    request: {
-      // @ts-ignore
-      params: { 
-        search, 
-        status: statusFilter || undefined,
-        branchId: branchFilter ? Number(branchFilter) : undefined
-      }
-    }
+    search: search || undefined,
+    status: (statusFilter || undefined) as any,
+    branchId: branchFilter ? Number(branchFilter) : undefined,
   })
 
   return (
@@ -54,21 +51,13 @@ export default function InvoicesList() {
               />
             </div>
             <div className="flex gap-4">
-              <Select 
-                value={statusFilter} 
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full sm:w-40"
-              >
+              <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-44">
                 <option value="">All Statuses</option>
                 <option value="paid">Paid</option>
-                <option value="partial">Partial</option>
+                <option value="partial">Partial Paid</option>
                 <option value="pending">Pending</option>
               </Select>
-              <Select 
-                value={branchFilter} 
-                onChange={(e) => setBranchFilter(e.target.value)}
-                className="w-full sm:w-40"
-              >
+              <Select value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)} className="w-full sm:w-40">
                 <option value="">All Branches</option>
                 {branches?.map(b => (
                   <option key={b.id} value={b.id}>{b.name}</option>
@@ -85,46 +74,40 @@ export default function InvoicesList() {
                 <TableHead>Date</TableHead>
                 <TableHead>Distributor</TableHead>
                 <TableHead>Branch</TableHead>
-                <TableHead className="text-right">Items (Pkts)</TableHead>
-                <TableHead className="text-right">Total Amount</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                <TableHead className="text-right text-emerald-600">Paid</TableHead>
+                <TableHead className="text-right text-rose-500">Remaining</TableHead>
                 <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-right pr-6">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {invoices?.map((inv) => (
-                <TableRow key={inv.id} className="group">
-                  <TableCell className="pl-6 font-medium text-primary">
-                    {inv.invoiceNumber}
-                  </TableCell>
-                  <TableCell>{formatDate(inv.date)}</TableCell>
-                  <TableCell>
-                    <div className="font-medium">{inv.distributorName}</div>
-                  </TableCell>
-                  <TableCell>{inv.branchName}</TableCell>
-                  <TableCell className="text-right">
-                    {inv.totalPackets} <span className="text-xs text-muted-foreground block">(10s: {inv.qty10s}, 50s: {inv.qty50s})</span>
-                  </TableCell>
-                  <TableCell className="text-right font-bold">
-                    {formatCurrency(inv.totalAmount)}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge variant={inv.status === 'paid' ? 'success' : inv.status === 'partial' ? 'warning' : 'destructive'} className="capitalize">
-                      {inv.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right pr-6">
-                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600">
-                        <FileText className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-600">
-                        <Printer className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {invoices?.map((inv) => {
+                const cfg = STATUS_BADGES[inv.status] ?? STATUS_BADGES.pending
+                const paid = inv.paidAmount ?? 0
+                const remaining = inv.remainingAmount ?? inv.totalAmount
+                return (
+                  <TableRow
+                    key={inv.id}
+                    className="cursor-pointer hover:bg-muted/40 transition-colors"
+                    onClick={() => setLocation(`/invoices/${inv.id}`)}
+                  >
+                    <TableCell className="pl-6 font-semibold text-primary">
+                      {inv.invoiceNumber}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{formatDate(inv.date)}</TableCell>
+                    <TableCell className="font-medium">{inv.distributorName}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{inv.branchName}</TableCell>
+                    <TableCell className="text-right font-bold">{formatCurrency(inv.totalAmount)}</TableCell>
+                    <TableCell className="text-right font-medium text-emerald-600">{formatCurrency(paid)}</TableCell>
+                    <TableCell className={`text-right font-medium ${remaining > 0 ? "text-rose-500" : "text-emerald-600"}`}>
+                      {formatCurrency(remaining)}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={cfg.variant}>{cfg.label}</Badge>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
               {!invoices?.length && (
                 <TableRow>
                   <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">

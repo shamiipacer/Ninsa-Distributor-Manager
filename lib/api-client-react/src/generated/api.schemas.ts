@@ -205,6 +205,8 @@ export interface Invoice {
   priceHalfKg?: number;
   price1Kg?: number;
   totalAmount: number;
+  paidAmount?: number;
+  remainingAmount?: number;
   status: InvoiceStatus;
   /** @nullable */
   remarks?: string | null;
@@ -270,6 +272,10 @@ export interface Payment {
   branchId?: number | null;
   /** @nullable */
   branchName?: string | null;
+  /** @nullable */
+  invoiceId?: number | null;
+  /** @nullable */
+  invoiceNumber?: string | null;
   amount: number;
   method: PaymentMethod;
   /** @nullable */
@@ -295,6 +301,8 @@ export interface PaymentInput {
   distributorId: number;
   /** @nullable */
   branchId?: number | null;
+  /** @nullable */
+  invoiceId?: number | null;
   amount: number;
   method: PaymentInputMethod;
   /** @nullable */
@@ -316,6 +324,8 @@ export const PaymentUpdateMethod = {
 export interface PaymentUpdate {
   date?: string;
   amount?: number;
+  /** @nullable */
+  invoiceId?: number | null;
   method?: PaymentUpdateMethod;
   /** @nullable */
   referenceNumber?: string | null;
@@ -533,6 +543,7 @@ export const ListInvoicesStatus = {
 export type ListPaymentsParams = {
 distributorId?: number;
 branchId?: number;
+invoiceId?: number;
 method?: ListPaymentsMethod;
 dateFrom?: string;
 dateTo?: string;

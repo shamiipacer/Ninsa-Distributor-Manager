@@ -7,6 +7,7 @@ export const paymentsTable = pgTable("payments", {
   date: date("date", { mode: "string" }).notNull(),
   distributorId: integer("distributor_id").notNull(),
   branchId: integer("branch_id"),
+  invoiceId: integer("invoice_id"),
   amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
   method: text("method", { enum: ["cash", "bank", "jazzcash", "easypaisa"] }).notNull().default("cash"),
   referenceNumber: text("reference_number"),
