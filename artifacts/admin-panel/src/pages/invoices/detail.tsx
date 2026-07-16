@@ -41,6 +41,9 @@ export default function InvoiceDetail() {
 
   const { data: invoice, isLoading, refetch } = useGetInvoice(invoiceId)
   const { data: payments } = useListPayments({ invoiceId } as any)
+  console.log("Invoice ID:", invoiceId);
+console.log("Invoice:", invoice);
+console.log("Payments:", payments);
   const updateMutation = useUpdateInvoice()
   const deleteMutation = useDeleteInvoice()
 
@@ -286,10 +289,13 @@ export default function InvoiceDetail() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {payments.map(pay => {
-                  const MIcon = METHOD_ICONS[pay.method] ?? CreditCard
-                  return (
-                    <TableRow key={pay.id}>
+                {payments.map((pay, index) => {
+  console.log("PAYMENT:", pay);
+
+  const MIcon = METHOD_ICONS[pay.method] ?? CreditCard;
+
+  return (
+    <TableRow key={`${pay.id}-${index}`}>
                       <TableCell className="pl-6 font-medium">{formatDate(pay.date)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">

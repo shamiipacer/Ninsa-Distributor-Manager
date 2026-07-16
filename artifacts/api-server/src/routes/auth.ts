@@ -30,11 +30,20 @@ router.post("/auth/admin/login", async (req, res): Promise<void> => {
     return;
   }
 
-  const valid = await verifyPassword(parsed.data.password, user.passwordHash);
-  if (!valid) {
-    res.status(401).json({ error: "Invalid credentials" });
-    return;
-  }
+  console.log("========== LOGIN DEBUG ==========");
+console.log("Email:", parsed.data.email);
+console.log("Password entered:", parsed.data.password);
+console.log("Stored hash:", user.passwordHash);
+
+const valid = await verifyPassword(parsed.data.password, user.passwordHash);
+
+console.log("Password valid:", valid);
+console.log("================================");
+
+if (!valid) {
+  res.status(401).json({ error: "Invalid credentials" });
+  return;
+}
 
   const token = signToken({ id: user.id, role: user.role });
   res.json({

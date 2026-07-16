@@ -47,8 +47,10 @@ export default function NewDistributor() {
           <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>Full Name *</Label>
-              <Input 
-                value={formData.name} 
+              <Input
+id="name"
+name="name"
+value={formData.name} 
                 onChange={(e) => setFormData({...formData, name: e.target.value})} 
                 required 
               />
@@ -56,6 +58,8 @@ export default function NewDistributor() {
             <div className="space-y-2">
               <Label>Phone Number *</Label>
               <Input 
+              id="phone"
+name="phone"
                 value={formData.phone} 
                 onChange={(e) => setFormData({...formData, phone: e.target.value})} 
                 required 
@@ -64,6 +68,8 @@ export default function NewDistributor() {
             <div className="space-y-2">
               <Label>CNIC *</Label>
               <Input 
+              id="cnic"
+name="cnic"
                 value={formData.cnic} 
                 onChange={(e) => setFormData({...formData, cnic: e.target.value})} 
                 required 
@@ -73,6 +79,8 @@ export default function NewDistributor() {
             <div className="space-y-2">
               <Label>Distributor Code *</Label>
               <Input 
+              id="distributorCode"
+name="distributorCode"
                 value={formData.distributorCode} 
                 onChange={(e) => setFormData({...formData, distributorCode: e.target.value})} 
                 required 
@@ -81,6 +89,8 @@ export default function NewDistributor() {
             <div className="space-y-2">
               <Label>City *</Label>
               <Input 
+              id="city"
+name="city"
                 value={formData.city} 
                 onChange={(e) => setFormData({...formData, city: e.target.value})} 
                 required 
@@ -89,6 +99,8 @@ export default function NewDistributor() {
             <div className="space-y-2">
               <Label>Initial Password</Label>
               <Input 
+              id="password"
+name="password"
                 type="password"
                 value={formData.password} 
                 onChange={(e) => setFormData({...formData, password: e.target.value})} 
@@ -98,6 +110,8 @@ export default function NewDistributor() {
             <div className="space-y-2 md:col-span-2">
               <Label>Complete Address *</Label>
               <Input 
+              id="address"
+name="address"
                 value={formData.address} 
                 onChange={(e) => setFormData({...formData, address: e.target.value})} 
                 required 

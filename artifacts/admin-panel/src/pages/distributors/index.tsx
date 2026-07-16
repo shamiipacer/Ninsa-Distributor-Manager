@@ -57,17 +57,21 @@ export default function DistributorsList() {
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search name, code, phone..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
+  id="search"
+  name="search"
+  placeholder="Search name, code, phone..."
+  value={search}
+  onChange={(e) => setSearch(e.target.value)}
+  className="pl-9"
+/>
             </div>
-            <Select 
-              value={statusFilter} 
-              onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="w-full sm:w-48"
-            >
+            <Select
+  id="status"
+  name="status"
+  value={statusFilter}
+  onChange={(e) => setStatusFilter(e.target.value as any)}
+  className="w-full sm:w-48"
+>
               <option value="">All Statuses</option>
               <option value="active">Active</option>
               <option value="blocked">Blocked</option>

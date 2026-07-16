@@ -89,7 +89,10 @@ export default function NewInvoice() {
           <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>Distributor *</Label>
-              <Select value={distributorId} onChange={(e) => setDistributorId(e.target.value)} required>
+              <Select
+  id="distributor"
+  name="distributor"
+  value={distributorId} onChange={(e) => setDistributorId(e.target.value)} required>
                 <option value="">Select Distributor...</option>
                 {distributors?.map(d => (
                   <option key={d.id} value={d.id}>{d.name} ({d.city})</option>
@@ -99,7 +102,10 @@ export default function NewInvoice() {
             
             <div className="space-y-2">
               <Label>Branch *</Label>
-              <Select value={branchId} onChange={(e) => setBranchId(e.target.value)} required>
+              <Select
+  id="branch"
+  name="branch"
+  value={branchId} onChange={(e) => setBranchId(e.target.value)} required>
                 <option value="">Select Branch...</option>
                 {branches?.map(b => (
                   <option key={b.id} value={b.id}>{b.name}</option>
@@ -109,12 +115,18 @@ export default function NewInvoice() {
 
             <div className="space-y-2">
               <Label>Invoice Date *</Label>
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <Input
+id="date"
+name="date"
+type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
             </div>
 
             <div className="space-y-2 md:col-span-2">
               <Label>Remarks</Label>
-              <Input placeholder="Optional notes..." value={remarks} onChange={(e) => setRemarks(e.target.value)} />
+              <Input
+id="remarks"
+name="remarks"
+placeholder="Optional notes..." value={remarks} onChange={(e) => setRemarks(e.target.value)} />
             </div>
           </CardContent>
         </Card>
@@ -138,7 +150,15 @@ export default function NewInvoice() {
                   <td className="py-4 px-6 font-medium">10s Washing Powder</td>
                   <td className="text-right py-4 px-6 text-muted-foreground">{p10s ? formatCurrency(p10s.price) : 'N/A'}</td>
                   <td className="py-4 px-6">
-                    <Input type="number" min="0" value={qty10s || ''} onChange={(e) => setQty10s(Number(e.target.value) || 0)} className="text-right w-full h-9" />
+                    <Input
+  id="qty10s"
+  name="qty10s"
+  type="number"
+  min="0"
+  value={qty10s || ""}
+  onChange={(e) => setQty10s(Number(e.target.value) || 0)}
+  className="text-right w-full h-9"
+/>
                   </td>
                   <td className="text-right py-4 px-6 font-medium text-slate-700">{formatCurrency(qty10s * (p10s?.price || 0))}</td>
                 </tr>
@@ -146,7 +166,15 @@ export default function NewInvoice() {
                   <td className="py-4 px-6 font-medium">50s Washing Powder</td>
                   <td className="text-right py-4 px-6 text-muted-foreground">{p50s ? formatCurrency(p50s.price) : 'N/A'}</td>
                   <td className="py-4 px-6">
-                    <Input type="number" min="0" value={qty50s || ''} onChange={(e) => setQty50s(Number(e.target.value) || 0)} className="text-right w-full h-9" />
+                    <Input
+  id="qty50s"
+  name="qty50s"
+  type="number"
+  min="0"
+  value={qty50s || ""}
+  onChange={(e) => setQty50s(Number(e.target.value) || 0)}
+  className="text-right w-full h-9"
+/>
                   </td>
                   <td className="text-right py-4 px-6 font-medium text-slate-700">{formatCurrency(qty50s * (p50s?.price || 0))}</td>
                 </tr>
@@ -154,7 +182,15 @@ export default function NewInvoice() {
                   <td className="py-4 px-6 font-medium">Half KG Washing Powder</td>
                   <td className="text-right py-4 px-6 text-muted-foreground">{pHalfKg ? formatCurrency(pHalfKg.price) : 'N/A'}</td>
                   <td className="py-4 px-6">
-                    <Input type="number" min="0" value={qtyHalfKg || ''} onChange={(e) => setQtyHalfKg(Number(e.target.value) || 0)} className="text-right w-full h-9" />
+                    <Input
+  id="qtyHalfKg"
+  name="qtyHalfKg"
+  type="number"
+  min="0"
+  value={qtyHalfKg || ""}
+  onChange={(e) => setQtyHalfKg(Number(e.target.value) || 0)}
+  className="text-right w-full h-9"
+/>
                   </td>
                   <td className="text-right py-4 px-6 font-medium text-slate-700">{formatCurrency(qtyHalfKg * (pHalfKg?.price || 0))}</td>
                 </tr>
@@ -162,7 +198,15 @@ export default function NewInvoice() {
                   <td className="py-4 px-6 font-medium">1 KG Washing Powder</td>
                   <td className="text-right py-4 px-6 text-muted-foreground">{p1Kg ? formatCurrency(p1Kg.price) : 'N/A'}</td>
                   <td className="py-4 px-6">
-                    <Input type="number" min="0" value={qty1Kg || ''} onChange={(e) => setQty1Kg(Number(e.target.value) || 0)} className="text-right w-full h-9" />
+                    <Input
+  id="qty1Kg"
+  name="qty1Kg"
+  type="number"
+  min="0"
+  value={qty1Kg || ""}
+  onChange={(e) => setQty1Kg(Number(e.target.value) || 0)}
+  className="text-right w-full h-9"
+/>
                   </td>
                   <td className="text-right py-4 px-6 font-medium text-slate-700">{formatCurrency(qty1Kg * (p1Kg?.price || 0))}</td>
                 </tr>
